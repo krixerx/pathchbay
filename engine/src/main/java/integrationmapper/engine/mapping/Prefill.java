@@ -163,7 +163,7 @@ public final class Prefill {
     }
 
     private String id(String path) {
-        String base = defId + "-" + path.replaceAll("[^A-Za-z0-9]+", "-").replaceAll("(^-+|-+$)", "").toLowerCase();
+        String base = defId + "-" + trimDashes(path.replaceAll("[^A-Za-z0-9]+", "-")).toLowerCase();
         String id = base;
         for (int n = 2; !ids.add(id); n++) {
             id = base + "-" + n;
@@ -173,5 +173,18 @@ public final class Prefill {
 
     private static PayloadDefinition.Field existing(List<PayloadDefinition.Field> fields, String name) {
         return fields.stream().filter(f -> f.name().equals(name)).findFirst().orElse(null);
+    }
+
+    /** Strips leading and trailing dashes, without a backtracking regex (Sonar S5852). */
+    private static String trimDashes(String s) {
+        int a = 0;
+        int b = s.length();
+        while (a < b && s.charAt(a) == '-') {
+            a++;
+        }
+        while (b > a && s.charAt(b - 1) == '-') {
+            b--;
+        }
+        return s.substring(a, b);
     }
 }

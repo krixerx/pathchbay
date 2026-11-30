@@ -30,4 +30,11 @@ class TestRunnerNoAnswerTest {
                 .startsWith("The host nohost is not known.");
         assertThat(TestRunner.noAnswer(new IOException(), URI_9999)).isEqualTo("The external system at mock:9999 did not answer: IOException");
     }
+
+    @Test
+    void aProblemWithoutAMessageIsNamedByItsExceptionClass() {
+        assertThat(TestRunner.problem(new NullPointerException())).isEqualTo("NullPointerException");
+        assertThat(TestRunner.problem(new IllegalArgumentException(" "))).isEqualTo("IllegalArgumentException");
+        assertThat(TestRunner.problem(new IllegalArgumentException("Unknown field x"))).isEqualTo("Unknown field x");
+    }
 }

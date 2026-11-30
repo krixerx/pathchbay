@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -24,10 +25,41 @@ public final class Multipart {
 
     /** One part: its field name, the file name if it is a file, its Content-Type and its bytes. */
     public record Part(String name, String fileName, String contentType, byte[] bytes) {
+        // byte[] component: compare and hash the content, print only the size (Sonar S6218; files can be large)
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Part x && Objects.equals(name, x.name) && Objects.equals(fileName, x.fileName)
+                    && Objects.equals(contentType, x.contentType) && Arrays.equals(bytes, x.bytes);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * Objects.hash(name, fileName, contentType) + Arrays.hashCode(bytes);
+        }
+
+        @Override
+        public String toString() {
+            return "Part[name=" + name + ", fileName=" + fileName + ", contentType=" + contentType + ", bytes="
+                    + (bytes == null ? "null" : bytes.length + " bytes") + "]";
+        }
     }
 
     /** A written body and the Content-Type that names its boundary. */
     public record Body(String contentType, byte[] bytes) {
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Body x && Objects.equals(contentType, x.contentType) && Arrays.equals(bytes, x.bytes);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * Objects.hashCode(contentType) + Arrays.hashCode(bytes);
+        }
+
+        @Override
+        public String toString() {
+            return "Body[contentType=" + contentType + ", bytes=" + (bytes == null ? "null" : bytes.length + " bytes") + "]";
+        }
     }
 
     private static final byte[] CRLF = {'\r', '\n'};

@@ -82,8 +82,8 @@ public record ServiceDefinition(String id, String version, String activeVersion,
     public record Formats(String request, String requestRoot, String output, String outputRoot) {
 
         static final Formats JSON = new Formats(null, null, null, null);
-        static final List<String> REQUEST = List.of("json", "xml", "binary", "multipart", "soap");
-        static final List<String> OUTPUT = List.of("json", "xml", "binary");
+        static final List<String> REQUEST_FORMATS = List.of("json", "xml", "binary", "multipart", "soap");
+        static final List<String> OUTPUT_FORMATS = List.of("json", "xml", "binary");
 
         public boolean requestXml() {
             return "xml".equals(request);
@@ -110,11 +110,11 @@ public record ServiceDefinition(String id, String version, String activeVersion,
         }
 
         public void check(String slug) {
-            if (request != null && !REQUEST.contains(request)) {
+            if (request != null && !REQUEST_FORMATS.contains(request)) {
                 throw new IllegalArgumentException("Integration " + slug + ": request format must be json, xml, binary, multipart or soap, not "
                         + request);
             }
-            if (output != null && !OUTPUT.contains(output)) {
+            if (output != null && !OUTPUT_FORMATS.contains(output)) {
                 throw new IllegalArgumentException("Integration " + slug + ": output format must be json, xml or binary, not " + output);
             }
             if (requestXml()) {

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import integrationmapper.engine.config.AdminLogin;
@@ -21,6 +22,7 @@ import integrationmapper.engine.format.Json;
  * engine's log ({@link AdminLogin}). The only admin endpoints that answer before the login exists.
  */
 @RestController
+@RequestMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 public class AdminSetupController {
 
     private final AdminLogin login;

@@ -25,7 +25,7 @@ import integrationmapper.engine.format.Json;
 @Component
 public class Drafts {
 
-    public static final String SLUG = "[a-z0-9]+(-[a-z0-9]+)*";
+    public static final String SLUG = "[a-z0-9]++(?:-[a-z0-9]++)*+"; // possessive, no capturing group: Packages reads group(2) of patterns built from it
 
     private final ConfigStore store;
     private final ConcurrentMap<String, ReentrantLock> locks = new ConcurrentHashMap<>();
