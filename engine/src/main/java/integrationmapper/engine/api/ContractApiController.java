@@ -272,7 +272,7 @@ public class ContractApiController {
     }
 
     private void checkConnectionId(String id) {
-        if (id == null || !id.matches("[a-z0-9]+(-[a-z0-9]+)*")) {
+        if (id == null || !id.matches(Drafts.SLUG)) {
             throw new IllegalArgumentException("No connection " + id);
         }
     }
@@ -481,7 +481,7 @@ public class ContractApiController {
 
     private Contract readContract(String id) throws IOException {
         Path p = store.root().resolve("contracts").resolve(id + ".json");
-        if (id == null || !id.matches("[a-z0-9]+(-[a-z0-9]+)*") || !Files.isRegularFile(p)) {
+        if (id == null || !id.matches(Drafts.SLUG) || !Files.isRegularFile(p)) {
             throw new IllegalArgumentException("No contract " + id);
         }
         return Json.MAPPER.readValue(p.toFile(), Contract.class);

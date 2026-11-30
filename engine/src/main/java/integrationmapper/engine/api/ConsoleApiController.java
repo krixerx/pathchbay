@@ -43,7 +43,7 @@ import integrationmapper.engine.runtime.IntegrationRegistry;
 @RequestMapping("/admin/api")
 public class ConsoleApiController {
 
-    private static final String SLUG = "[a-z0-9]+(-[a-z0-9]+)*";
+    private static final String SLUG = Drafts.SLUG;
 
     private final ConfigStore store;
     private final Drafts drafts;
@@ -174,7 +174,20 @@ public class ConsoleApiController {
     // ---- helpers
 
     static String slugify(String name) {
-        return name == null ? "" : name.toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("(^-+|-+$)", "");
+        return name == null ? "" : trimDashes(name.toLowerCase().replaceAll("[^a-z0-9]+", "-"));
+    }
+
+    /** Strips leading and trailing dashes, without a backtracking regex (Sonar S5852). */
+    static String trimDashes(String s) {
+        int a = 0;
+        int b = s.length();
+        while (a < b && s.charAt(a) == '-') {
+            a++;
+        }
+        while (b > a && s.charAt(b - 1) == '-') {
+            b--;
+        }
+        return s.substring(a, b);
     }
 
     private static ResponseEntity<String> json(Object body) throws JsonProcessingException {

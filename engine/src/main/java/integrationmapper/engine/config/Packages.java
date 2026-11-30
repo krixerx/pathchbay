@@ -51,7 +51,7 @@ import integrationmapper.engine.runtime.IntegrationRegistry;
 public class Packages {
 
     static final String FORMAT = "patchbay-package";
-    private static final String SLUG = "[a-z0-9]+(?:-[a-z0-9]+)*";
+    private static final String SLUG = Drafts.SLUG;
     private static final Pattern SERVICE = Pattern.compile("services/(" + SLUG + ")\\.json");
     private static final Pattern VERSION = Pattern.compile("services/(" + SLUG + ")\\.versions/(\\d+\\.\\d+\\.\\d+)\\.json");
     private static final Pattern ENTITY = Pattern.compile("entities/(" + SLUG + ")\\.json");

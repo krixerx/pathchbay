@@ -133,7 +133,7 @@ public class AdminLogin {
             // Both compared every time, over digests, so neither the time nor the length tells which part was wrong.
             boolean u = MessageDigest.isEqual(sha256(user), sha256(envUser));
             boolean p = MessageDigest.isEqual(sha256(password.getBytes(StandardCharsets.UTF_8)), sha256(envPassword));
-            return u & p;
+            return u && p; // both already computed above, so && changes no timing
         }
         Stored s = stored;
         if (s == null) {
@@ -151,7 +151,7 @@ public class AdminLogin {
         } finally {
             hashing.release();
         }
-        if (u & p) {
+        if (u && p) {
             if (verified.size() > 32) {
                 verified.clear();
             }

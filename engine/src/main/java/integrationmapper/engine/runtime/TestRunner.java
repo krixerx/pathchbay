@@ -81,7 +81,7 @@ public class TestRunner {
         try {
             ci = CompiledIntegration.compile(def.withVersion("test"), in, out, null);
         } catch (IllegalArgumentException e) {
-            return failed("links", List.of(e.getMessage()));
+            return failed("links", List.of(problem(e)));
         }
 
         // 1. Input, as a caller would send it.
@@ -97,7 +97,7 @@ public class TestRunner {
             try {
                 Blobs.complete(obj, in, maxBlobBytes);
             } catch (Blobs.TooLargeException e) {
-                return failed("input", List.of(e.getMessage()));
+                return failed("input", List.of(problem(e)));
             }
         }
 
@@ -109,13 +109,13 @@ public class TestRunner {
             baseUrl = connections.resolve(def);
         } catch (IllegalArgumentException e) {
             baseUrl = "";
-            noBaseUrl = e.getMessage();
+            noBaseUrl = problem(e);
         }
         List<Connections.Header> connectionHeaders = List.of();
         try {
             connectionHeaders = connections.headers(def);
         } catch (IllegalArgumentException e) {
-            noBaseUrl = noBaseUrl == null ? e.getMessage() : noBaseUrl;
+            noBaseUrl = noBaseUrl == null ? problem(e) : noBaseUrl;
         }
         JsonNode mapped;
         String url;
@@ -124,7 +124,7 @@ public class TestRunner {
             mapped = Json.MAPPER.readTree(ci.mapRequest(callerInput.toString()));
             url = base.path() + IntegrationProcessors.fillPath(def.target().path(), mapped.path("path"));
         } catch (RuntimeException e) {
-            return failed("request", List.of(e.getMessage()));
+            return failed("request", List.of(problem(e)));
         }
         String query = IntegrationProcessors.joinQuery(base.query(), IntegrationProcessors.toQuery(mapped.path("query")));
         Map<String, String> headers = new LinkedHashMap<>();
@@ -225,7 +225,7 @@ public class TestRunner {
                 try {
                     secret = secrets.resolve(slug);
                 } catch (IllegalArgumentException e) {
-                    return new Result("request", List.of(e.getMessage()), request, null, null, false);
+                    return new Result("request", List.of(problem(e)), request, null, null, false);
                 }
             }
             String realQuery = query;
@@ -297,7 +297,7 @@ public class TestRunner {
                     : Json.MAPPER.readTree(mappedOutput);
             return new Result("done", notes, request, response, Blobs.forLog(output), !real);
         } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
-            return new Result("output", List.of("Response mapping failed: " + e.getMessage()), request, response, null, !real);
+            return new Result("output", List.of("Response mapping failed: " + problem(e)), request, response, null, !real);
         }
     }
 
@@ -334,6 +334,9 @@ public class TestRunner {
      */
     static String noAnswer(IOException e, URI uri) {
         String where = uri.getHost() + (uri.getPort() > 0 ? ":" + uri.getPort() : "");
+        if (e == null) {
+            return "The external system at " + where + " did not answer.";
+        }
         if (hasCause(e, java.net.http.HttpTimeoutException.class)) {
             return "The external system at " + where + " did not answer in time.";
         }
@@ -343,9 +346,13 @@ public class TestRunner {
         if (hasCause(e, java.net.UnknownHostException.class)) {
             return "The host " + uri.getHost() + " is not known. Check the base URL of the connection under Configuration.";
         }
+        return "The external system at " + where + " did not answer: " + problem(e);
+    }
+
+    /** The exception's message, or its class name when it has none, so a problem list never holds null. */
+    static String problem(Throwable e) {
         String message = e.getMessage();
-        return "The external system at " + where + " did not answer: "
-                + (message == null || message.isBlank() ? e.getClass().getSimpleName() : message);
+        return message == null || message.isBlank() ? e.getClass().getSimpleName() : message;
     }
 
     private static boolean hasCause(Throwable e, Class<? extends Throwable> type) {

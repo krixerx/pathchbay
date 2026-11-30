@@ -38,7 +38,7 @@ public final class SoapEnvelope {
 
     /** The Content-Type of a request: SOAP 1.1 {@code text/xml}, SOAP 1.2 {@code application/soap+xml} with the action. */
     public static String contentType(SoapTarget soap) {
-        if (soap.soap12()) {
+        if (soap.usesSoap12()) {
             String action = soap.action() == null || soap.action().isEmpty() ? "" : "; action=\"" + soap.action() + "\"";
             return "application/soap+xml; charset=utf-8" + action;
         }
@@ -47,11 +47,11 @@ public final class SoapEnvelope {
 
     /** The SOAPAction header of a SOAP 1.1 request, quoted as the WS-I Basic Profile asks; none for SOAP 1.2. */
     public static String soapAction(SoapTarget soap) {
-        return soap.soap12() ? null : "\"" + (soap.action() == null ? "" : soap.action()) + "\"";
+        return soap.usesSoap12() ? null : "\"" + (soap.action() == null ? "" : soap.action()) + "\"";
     }
 
     public static String accept(SoapTarget soap) {
-        return soap.soap12() ? "application/soap+xml" : "text/xml";
+        return soap.usesSoap12() ? "application/soap+xml" : "text/xml";
     }
 
     // ---- writing

@@ -23,20 +23,20 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 public record SoapOperation(String id, String summary, PayloadDefinition.Field requestBody, PayloadDefinition.Field response,
         SoapTarget soap, String unsupported) implements Operation {
 
-    public static final String PROTOCOL = "soap";
+    public static final String SOAP_PROTOCOL = "soap";
     /** Every SOAP call is a POST to the endpoint itself. */
-    public static final String METHOD = "POST";
+    public static final String HTTP_METHOD = "POST";
     /** The status a SOAP answer is mapped from; a fault comes on 500 or, from some services, on 200 (D-30). */
     public static final String RESPONSE_STATUS = "200";
 
     @JsonProperty("protocol")
     public String protocol() {
-        return PROTOCOL;
+        return SOAP_PROTOCOL;
     }
 
     @JsonProperty("method")
     public String method() {
-        return METHOD;
+        return HTTP_METHOD;
     }
 
     @JsonProperty("path")

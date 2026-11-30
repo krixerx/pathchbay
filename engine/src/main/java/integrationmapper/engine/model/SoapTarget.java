@@ -42,12 +42,12 @@ public record SoapTarget(String version, String action, Element body, String add
     public record Response(String element, List<String> lists) {
     }
 
-    public boolean soap12() {
+    public boolean usesSoap12() {
         return "1.2".equals(version);
     }
 
     public String envelopeNs() {
-        return soap12() ? SOAP12 : SOAP11;
+        return usesSoap12() ? SOAP12 : SOAP11;
     }
 
     public Map<String, String> requestNs() {

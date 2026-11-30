@@ -2,11 +2,13 @@ package integrationmapper.engine.api;
 
 import java.util.Map;
 
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.HandlerMapping;
 
@@ -19,6 +21,7 @@ import integrationmapper.engine.runtime.IntegrationRegistry;
 
 /** Admin calls until the console exists: status, publish a draft, list versions, make a version active. */
 @RestController
+@RequestMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 public class AdminController {
 
     private final IntegrationRegistry registry;

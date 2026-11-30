@@ -1,8 +1,10 @@
 package integrationmapper.engine.runtime;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import com.datasonnet.Mapper;
 import com.datasonnet.MapperBuilder;
@@ -68,6 +70,23 @@ public final class CompiledIntegration {
 
     /** What callers get back: the body, its Content-Type and, for a file, its Content-Disposition (else null). */
     record Answer(byte[] body, String contentType, String contentDisposition) {
+        // byte[] component: compare and hash the content, print only the size (Sonar S6218; files can be large)
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Answer x && Objects.equals(contentType, x.contentType)
+                    && Objects.equals(contentDisposition, x.contentDisposition) && Arrays.equals(body, x.body);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * Objects.hash(contentType, contentDisposition) + Arrays.hashCode(body);
+        }
+
+        @Override
+        public String toString() {
+            return "Answer[contentType=" + contentType + ", contentDisposition=" + contentDisposition + ", body="
+                    + (body == null ? "null" : body.length + " bytes") + "]";
+        }
     }
 
     /** A file answer the integration can't pass on: too large, or missing where output binary needs one. Gives 502. */
